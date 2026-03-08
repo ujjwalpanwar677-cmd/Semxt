@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Admin Panel — StreamVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070a;--s1:#0f0f16;--s2:#16161f;--s3:#1e1e2a;
+  --border:#252535;--orange:#ff6b2b;--gold:#f5c842;
+  --green:#00c97a;--red:#ff3b5c;--blue:#3d8bff;
+  --text:#f0f0f8;--muted:#7070a0;
+  --grad:linear-gradient(135deg,#ff6b2b,#f5c842);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* TOP NAV */
+.topnav{
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.topnav .logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topnav .badge-row{display:flex;gap:8px}
+.nbadge{padding:5px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;border:1px solid var(--border)}
+.nbadge.pend{color:var(--gold);border-color:rgba(245,200,66,.3)}
+
+/* BOTTOM TAB BAR */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--s1);border-top:1px solid var(--border);
+  display:flex;z-index:100;
+}
+.tabitem{
+  flex:1;padding:10px 4px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;transition:all .2s;
+  font-size:0.65rem;font-weight:600;color:var(--muted);
+  position:relative;
+}
+.tabitem.active{color:var(--orange)}
+.tabitem .tic{font-size:1.3rem}
+.tabitem .tib{
+  position:absolute;top:6px;right:calc(50% - 18px);
+  background:var(--red);color:white;
+  font-size:0.55rem;font-weight:800;
+  padding:1px 5px;border-radius:20px;
+  display:none;
+}
+.tabitem .tib.show{display:block}
+
+/* PAGES */
+.page{display:none;padding:16px 16px 80px}
+.page.active{display:block}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.sc{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;top:-10px;right:-10px;width:50px;height:50px;border-radius:50%;opacity:.1}
+.sc.g::after{background:var(--gold)}
+.sc.b::after{background:var(--blue)}
+.sc.gr::after{background:var(--green)}
+.sc.r::after{background:var(--red)}
+.sc .si{font-size:1.3rem;margin-bottom:6px}
+.sc .sv{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800}
+.sc .sl{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* SECTION TITLE */
+.stitle{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.stitle .dot{width:7px;height:7px;border-radius:50%;background:var(--grad)}
+
+/* RECENT VIDEOS */
+.rv-item{
+  display:flex;gap:12px;align-items:center;
+  background:var(--s2);border:1px solid var(--border);border-radius:12px;
+  padding:10px;margin-bottom:8px;
+}
+.rv-thumb{width:64px;height:38px;border-radius:7px;background:var(--s3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem;overflow:hidden}
+.rv-thumb img{width:100%;height:100%;object-fit:cover}
+.rv-info{flex:1;min-width:0}
+.rv-title{font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-meta{font-size:0.7rem;color:var(--muted);margin-top:2px}
+.rv-price{font-size:0.85rem;font-weight:700;flex-shrink:0}
+.rv-price.free{color:var(--green)}
+.rv-price.paid{color:var(--gold)}
+
+/* PAY CARDS */
+.pay-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px}
+.pc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pc-title{font-size:0.88rem;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:10px}
+.pc-amt{font-size:0.95rem;font-weight:800;color:var(--gold)}
+.pc-txn{font-size:0.72rem;color:var(--muted);margin-bottom:10px;font-family:monospace;word-break:break-all}
+.pc-btns{display:flex;gap:8px}
+.pc-app{flex:1;padding:9px;border-radius:9px;border:none;background:var(--green);color:white;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.pc-rej{flex:1;padding:9px;border-radius:9px;border:1px solid rgba(255,59,92,.3);background:rgba(255,59,92,.1);color:var(--red);font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* UPLOAD FORM */
+.ucard{background:var(--s2);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px}
+.ucard-title{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.fi,.fta,.fsel{
+  width:100%;background:var(--s3);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+.fi:focus,.fta:focus,.fsel:focus{border-color:var(--orange)}
+.fta{resize:vertical;min-height:80px}
+
+/* FILE PICK BUTTON */
+.file-zone{
+  background:var(--s3);border:2px dashed var(--border);
+  border-radius:12px;padding:24px 16px;text-align:center;
+  margin-bottom:6px;
+}
+.fz-icon{font-size:2rem;margin-bottom:8px}
+.fz-text{font-size:0.82rem;color:var(--muted);margin-bottom:14px}
+/* THE RELIABLE WAY: label wraps input */
+.pick-btn{
+  display:inline-block;
+  background:var(--grad);color:white;
+  padding:11px 24px;border-radius:10px;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;
+  cursor:pointer;position:relative;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.pick-btn input[type=file]{
+  position:absolute;top:0;left:0;
+  width:100%;height:100%;
+  opacity:0;cursor:pointer;
+  /* iOS Safari trick */
+  font-size:16px;
+}
+.fz-formats{font-size:0.7rem;color:var(--muted);margin-top:10px}
+.fz-prev{font-size:0.8rem;color:var(--green);font-weight:600;margin-top:10px;display:none}
+.fz-prev.show{display:block}
+
+/* THUMB ZONE */
+.thumb-zone{
+  background:var(--s3);border:2px dashed var(--border);
+  border-radius:12px;aspect-ratio:16/9;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:10px;
+  position:relative;overflow:hidden;margin-bottom:10px;
+  -webkit-tap-highlight-color:transparent;
+}
+.thumb-zone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.tz-ph{text-align:center;color:var(--muted)}
+.tz-ph .ic{font-size:1.8rem;margin-bottom:6px}
+.tz-ph p{font-size:0.75rem}
+.thumb-pick-btn{
+  display:inline-block;
+  background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.35);
+  color:var(--gold);padding:8px 18px;border-radius:9px;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:0.8rem;
+  cursor:pointer;position:relative;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.thumb-pick-btn input[type=file]{
+  position:absolute;top:0;left:0;
+  width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;
+}
+
+/* PRICE TOGGLE */
+.ptoggle{display:flex;gap:0;background:var(--s3);border-radius:10px;padding:4px;margin-bottom:14px}
+.ptbtn{flex:1;padding:10px;border-radius:7px;border:none;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;background:none;color:var(--muted);transition:all .2s}
+.ptbtn.active{background:var(--s2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+
+.price-disp{background:var(--s3);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;margin-bottom:14px}
+.price-disp .cur{font-size:1.1rem;font-weight:700;color:var(--muted);vertical-align:top;margin-top:6px;display:inline-block}
+.price-disp input{background:none;border:none;outline:none;font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:var(--gold);width:130px;text-align:center;-webkit-appearance:none}
+.price-disp input::placeholder{color:var(--border)}
+
+/* TOGGLE SWITCH */
+.dl-row{display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--s3);border:1px solid var(--border);border-radius:10px;margin-bottom:14px}
+.dl-info .dl-label{font-size:0.88rem;font-weight:600}
+.dl-info .dl-sub{font-size:0.72rem;color:var(--muted);margin-top:2px}
+.sw{position:relative;width:44px;height:24px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sl{position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:24px;transition:.3s}
+.sl:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s}
+.sw input:checked+.sl{background:var(--green)}
+.sw input:checked+.sl:before{transform:translateX(20px)}
+
+/* PUBLISH BTN */
+.pub-btn{
+  width:100%;padding:15px;border-radius:12px;border:none;
+  background:var(--grad);color:white;
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;
+  cursor:pointer;letter-spacing:1px;
+  box-shadow:0 4px 20px rgba(255,107,43,.35);
+  -webkit-tap-highlight-color:transparent;
+}
+.pub-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* MANAGE LIST */
+.mv-card{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+.mv-top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.mv-thumb{width:72px;height:42px;border-radius:8px;background:var(--s3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem;overflow:hidden}
+.mv-thumb img{width:100%;height:100%;object-fit:cover}
+.mv-info{flex:1;min-width:0}
+.mv-title{font-size:0.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv-meta{font-size:0.72rem;color:var(--muted);margin-top:3px}
+.mv-price{font-size:0.88rem;font-weight:700}
+.mv-price.free{color:var(--green)}
+.mv-price.paid{color:var(--gold)}
+.mv-btns{display:flex;gap:8px}
+.mvb{flex:1;padding:9px;border-radius:9px;border:none;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer}
+.mvb.edit{background:rgba(61,139,255,.15);color:var(--blue);border:1px solid rgba(61,139,255,.25)}
+.mvb.del{background:rgba(255,59,92,.12);color:var(--red);border:1px solid rgba(255,59,92,.2)}
+
+/* PROGRESS */
+.prog-wrap{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;margin-top:8px;display:none}
+.prog-wrap.show{display:block}
+.prog-bar{height:100%;background:var(--grad);border-radius:2px;transition:width .3s;width:0%}
+
+/* UPI CARD */
+.upi-card{background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(255,107,43,.05));border:1px solid rgba(245,200,66,.25);border-radius:14px;padding:14px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.upi-card .ul{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.upi-card .uv{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:800;color:var(--gold)}
+.upi-copy{padding:8px 14px;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);border-radius:8px;color:var(--gold);font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* MODAL */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);z-index:500;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.mbg.hidden{display:none}
+.msheet{background:var(--s1);border-radius:20px 20px 0 0;border-top:1px solid var(--border);width:100%;max-height:90vh;overflow-y:auto;padding:20px 16px 32px;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.msheet h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.m-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px}
+.m-actions{display:flex;gap:10px;margin-top:16px}
+.m-save{flex:1;padding:13px;background:var(--grad);border:none;border-radius:11px;color:white;font-family:'Syne',sans-serif;font-weight:800;cursor:pointer;font-size:0.95rem}
+.m-cancel{padding:13px 20px;background:var(--s3);border:1px solid var(--border);border-radius:11px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer}
+
+/* TOAST */
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:11px 20px;font-size:0.85rem;font-weight:600;z-index:9999;transition:all .3s;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--red)}
+
+.empty-box{padding:50px 20px;text-align:center;color:var(--muted)}
+.empty-box .ei{font-size:3rem;margin-bottom:12px;opacity:.5}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="logo">⚡ Admin Panel</div>
+  <div class="badge-row">
+    <div class="nbadge pend" id="pend-badge">⏳ 0 Pending</div>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div id="page-dash" class="page active">
+  <div style="height:12px"></div>
+  <div class="upi-card">
+    <div><div class="ul">Your UPI ID</div><div class="uv">7895966427@fam</div></div>
+    <div class="upi-copy" onclick="copyText('7895966427@fam')">📋 Copy</div>
+  </div>
+  <div class="stats-row">
+    <div class="sc g"><div class="si">🎬</div><div class="sv" id="st1">0</div><div class="sl">Videos</div></div>
+    <div class="sc b"><div class="si">💰</div><div class="sv" id="st2">₹0</div><div class="sl">Revenue</div></div>
+    <div class="sc gr"><div class="si">🔓</div><div class="sv" id="st3">0</div><div class="sl">Unlocked</div></div>
+    <div class="sc r"><div class="si">⏳</div><div class="sv" id="st4">0</div><div class="sl">Pending</div></div>
+  </div>
+  <div class="stitle"><span class="dot"></span>Payment Requests</div>
+  <div id="d-pays"></div>
+  <div class="stitle" style="margin-top:20px"><span class="dot"></span>Recent Videos</div>
+  <div id="d-recent"></div>
+</div>
+
+<div id="page-upload" class="page">
+  <div class="ucard">
+    <div class="ucard-title">📁 Video Details</div>
+    <div class="fg"><label class="fl">Title *</label><input class="fi" id="u-title" type="text" placeholder="Video ka title..."></div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fta" id="u-desc" placeholder="Video ke baare mein..."></textarea></div>
+    <div class="fg">
+      <label class="fl">Category</label>
+      <select class="fsel" id="u-cat">
+        <option value="general">General</option>
+        <option value="education">Education 📚</option>
+        <option value="entertainment">Entertainment 🎭</option>
+        <option value="tutorial">Tutorial 🛠️</option>
+        <option value="vlog">Vlog 📹</option>
+        <option value="music">Music 🎵</option>
+        <option value="fitness">Fitness 💪</option>
+      </select>
+    </div>
+
+    <!-- VIDEO UPLOAD -->
+    <div class="fg">
+      <label class="fl">🎬 Video File *</label>
+      <div class="file-zone" id="v-zone">
+        <div class="fz-icon">🎥</div>
+        <div class="fz-text">Gallery se video file chunein</div>
+        <label class="pick-btn">
+          📂 Gallery Kholein
+          <input type="file" accept="video/*" id="v-inp" onchange="onVid(this)">
+        </label>
+        <div class="fz-formats">MP4, MOV, AVI, MKV</div>
+        <div class="fz-prev" id="v-prev"></div>
+      </div>
+      <div class="prog-wrap" id="v-prog"><div class="prog-bar" id="v-pbar"></div></div>
+    </div>
+
+    <!-- THUMBNAIL -->
+    <div class="fg">
+      <label class="fl">🖼️ Thumbnail (Optional)</label>
+      <div class="thumb-zone" id="thumb-zone">
+        <img id="t-img">
+        <div class="tz-ph" id="tz-ph">
+          <div class="ic">🖼️</div>
+          <p style="margin-bottom:10px;font-size:0.78rem">Thumbnail image</p>
+          <label class="thumb-pick-btn">
+            🖼️ Image Chunein
+            <input type="file" accept="image/*" id="t-inp" onchange="onThumb(this)">
+          </label>
+        </div>
+      </div>
+      <div id="t-change" style="display:none;text-align:center">
+        <label class="thumb-pick-btn">
+          🔄 Badlein
+          <input type="file" accept="image/*" onchange="onThumb(this)">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div class="ucard">
+    <div class="ucard-title">💰 Price & Settings</div>
+    <div class="ptoggle">
+      <button class="ptbtn active" id="btn-paid" onclick="setPricing('paid')">💎 Paid</button>
+      <button class="ptbtn" id="btn-free" onclick="setPricing('free')">🆓 Free</button>
+    </div>
+    <div id="price-wrap">
+      <div class="price-disp"><span class="cur">₹</span><input type="number" id="u-price" placeholder="0" min="1" inputmode="numeric"></div>
+    </div>
+    <div class="dl-row">
+      <div class="dl-info"><div class="dl-label">📥 Download Allow</div><div class="dl-sub">Viewers download kar sakenge</div></div>
+      <label class="sw"><input type="checkbox" id="u-dl"><span class="sl"></span></label>
+    </div>
+    <div class="fg"><label class="fl">Tags (optional)</label><input class="fi" id="u-tags" type="text" placeholder="comedy, travel..."></div>
+    <button class="pub-btn" id="pub-btn" onclick="publishVideo()">🚀 Publish Karo</button>
+  </div>
+</div>
+
+<div id="page-manage" class="page">
+  <div id="m-list"></div>
+  <div class="empty-box hidden" id="m-empty"><div class="ei">📂</div><p>Koi video nahi</p></div>
+</div>
+
+<div id="page-payments" class="page">
+  <div id="pp-list"></div>
+  <div class="empty-box hidden" id="pp-empty"><div class="ei">💳</div><p>Koi payment request nahi</p></div>
+</div>
+
+<!-- BOTTOM TAB BAR -->
+<div class="tabbar">
+  <div class="tabitem active" id="tab-dash" onclick="goPage('dash',this)">
+    <span class="tic">📊</span><span>Dashboard</span>
+  </div>
+  <div class="tabitem" id="tab-upload" onclick="goPage('upload',this)">
+    <span class="tic">⬆️</span><span>Upload</span>
+  </div>
+  <div class="tabitem" id="tab-manage" onclick="goPage('manage',this)">
+    <span class="tic">⚙️</span><span>Manage</span>
+  </div>
+  <div class="tabitem" id="tab-payments" onclick="goPage('payments',this)">
+    <span class="tic">💳</span><span>Payments</span>
+    <span class="tib" id="pay-tib">0</span>
+  </div>
+</div>
+
+<!-- EDIT MODAL (bottom sheet) -->
+<div class="mbg hidden" id="edit-bg" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="msheet">
+    <div class="m-handle"></div>
+    <h3>✏️ Video Edit Karein</h3>
+    <input type="hidden" id="e-id">
+    <div class="fg"><label class="fl">Title</label><input class="fi" id="e-title" type="text"></div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fta" id="e-desc"></textarea></div>
+    <div class="fg"><label class="fl">Price (₹) — 0 = Free</label><input class="fi" id="e-price" type="number" min="0" inputmode="numeric"></div>
+    <div class="dl-row">
+      <div class="dl-info"><div class="dl-label">📥 Download Allow</div></div>
+      <label class="sw"><input type="checkbox" id="e-dl"><span class="sl"></span></label>
+    </div>
+    <div class="m-actions">
+      <button class="m-cancel" onclick="document.getElementById('edit-bg').classList.add('hidden')">Cancel</button>
+      <button class="m-save" onclick="saveEdit()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let videos = JSON.parse(localStorage.getItem('sv_v')||'[]');
+let unlocked = JSON.parse(localStorage.getItem('sv_u')||'[]');
+let payReqs = JSON.parse(localStorage.getItem('sv_p')||'[]');
+let revenue = parseInt(localStorage.getItem('sv_r')||'0');
+let vidURL=null, thumbB64=null, isPaid=true;
+
+function save(){
+  localStorage.setItem('sv_v',JSON.stringify(videos));
+  localStorage.setItem('sv_u',JSON.stringify(unlocked));
+  localStorage.setItem('sv_p',JSON.stringify(payReqs));
+  localStorage.setItem('sv_r',revenue.toString());
+}
+
+function goPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tabitem').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='dash') renderDash();
+  if(name==='manage') renderManage();
+  if(name==='payments') renderPayPage();
+}
+
+// UPLOAD
+function setPricing(t){
+  isPaid=t==='paid';
+  document.getElementById('btn-paid').classList.toggle('active',isPaid);
+  document.getElementById('btn-free').classList.toggle('active',!isPaid);
+  document.getElementById('price-wrap').style.display=isPaid?'block':'none';
+}
+
+function onVid(inp){
+  const f=inp.files[0]; if(!f) return;
+  if(vidURL) URL.revokeObjectURL(vidURL);
+  vidURL=URL.createObjectURL(f);
+  const p=document.getElementById('v-prev');
+  p.textContent='✅ '+f.name;
+  p.classList.add('show');
+  progAnim();
+}
+
+function onThumb(inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    thumbB64=e.target.result;
+    const img=document.getElementById('t-img');
+    img.src=thumbB64; img.style.display='block';
+    document.getElementById('tz-ph').style.display='none';
+    document.getElementById('t-change').style.display='block';
+  };
+  r.readAsDataURL(f);
+}
+
+function progAnim(){
+  const w=document.getElementById('v-prog'), b=document.getElementById('v-pbar');
+  w.classList.add('show'); b.style.width='0%';
+  let v=0;
+  const iv=setInterval(()=>{v+=Math.random()*20+5;if(v>=100){v=100;clearInterval(iv);setTimeout(()=>w.classList.remove('show'),600)}b.style.width=v+'%'},100);
+}
+
+function publishVideo(){
+  const title=document.getElementById('u-title').value.trim();
+  const desc=document.getElementById('u-desc').value.trim();
+  const cat=document.getElementById('u-cat').value;
+  const price=parseInt(document.getElementById('u-price').value)||0;
+  const dlAllow=document.getElementById('u-dl').checked;
+  const tags=document.getElementById('u-tags').value.trim();
+  if(!title){toast('⚠️ Title daalna zaroori!','err');return}
+  if(!vidURL){toast('⚠️ Video file select karo!','err');return}
+  if(isPaid&&price<=0){toast('⚠️ Price daalo','err');return}
+  const btn=document.getElementById('pub-btn');
+  btn.disabled=true; btn.textContent='⏳ Publishing...';
+  setTimeout(()=>{
+    videos.unshift({id:Date.now().toString(),title,desc,cat,price:isPaid?price:0,free:!isPaid,downloadAllow:dlAllow,tags,thumb:thumbB64||null,videoUrl:vidURL,uploadedAt:new Date().toISOString()});
+    save(); updateBadges(); btn.disabled=false; btn.textContent='🚀 Publish Karo';
+    document.getElementById('u-title').value='';
+    document.getElementById('u-desc').value='';
+    document.getElementById('u-price').value='';
+    document.getElementById('u-tags').value='';
+    document.getElementById('u-dl').checked=false;
+    document.getElementById('v-prev').textContent='';
+    document.getElementById('v-prev').classList.remove('show');
+    document.getElementById('t-img').style.display='none';
+    document.getElementById('tz-ph').style.display='flex';
+    document.getElementById('t-change').style.display='none';
+    thumbB64=null; vidURL=null; setPricing('paid');
+    toast('🎉 Video publish ho gaya!','ok');
+    setTimeout(()=>goPage('manage',document.getElementById('tab-manage')),1200);
+  },1200);
+}
+
+// DASHBOARD
+function renderDash(){
+  document.getElementById('st1').textContent=videos.length;
+  document.getElementById('st2').textContent='₹'+revenue;
+  document.getElementById('st3').textContent=unlocked.length;
+  const pend=payReqs.filter(r=>r.status==='pending');
+  document.getElementById('st4').textContent=pend.length;
+  const dp=document.getElementById('d-pays');
+  dp.innerHTML=pend.length===0?'<div style="color:var(--muted);font-size:0.82rem;padding:16px;text-align:center">✅ Koi pending request nahi</div>'
+    :pend.map(r=>`<div class="pay-card">
+      <div class="pc-top"><div class="pc-title">🎬 ${r.videoTitle}</div><div class="pc-amt">₹${r.videoPrice}</div></div>
+      <div class="pc-txn">TXN: ${r.txn}</div>
+      <div class="pc-btns">
+        <button class="pc-app" onclick="approvePay('${r.id}')">✅ Approve</button>
+        <button class="pc-rej" onclick="rejectPay('${r.id}')">❌ Reject</button>
+      </div>
+    </div>`).join('');
+  const dr=document.getElementById('d-recent');
+  dr.innerHTML=videos.length===0?'<div style="color:var(--muted);font-size:0.82rem;padding:16px;text-align:center">Koi video nahi — Upload karo!</div>'
+    :videos.slice(0,5).map(v=>`<div class="rv-item">
+      <div class="rv-thumb">${v.thumb?`<img src="${v.thumb}">`:'🎬'}</div>
+      <div class="rv-info"><div class="rv-title">${v.title}</div><div class="rv-meta">${v.cat||'General'}</div></div>
+      <div class="rv-price ${v.free?'free':'paid'}">${v.free?'FREE':'₹'+v.price}</div>
+    </div>`).join('');
+}
+
+// MANAGE
+function renderManage(){
+  const list=document.getElementById('m-list'), em=document.getElementById('m-empty');
+  if(!videos.length){list.innerHTML='';em.classList.remove('hidden');return}
+  em.classList.add('hidden');
+  list.innerHTML=videos.map(v=>`<div class="mv-card">
+    <div class="mv-top">
+      <div class="mv-thumb">${v.thumb?`<img src="${v.thumb}">`:'🎬'}</div>
+      <div class="mv-info">
+        <div class="mv-title">${v.title}</div>
+        <div class="mv-meta">${v.cat||'General'} • ${v.downloadAllow?'📥 DL OK':'No DL'}</div>
+      </div>
+      <div class="mv-price ${v.free?'free':'paid'}">${v.free?'FREE':'₹'+v.price}</div>
+    </div>
+    <div class="mv-btns">
+      <button class="mvb edit" onclick="openEdit('${v.id}')">✏️ Edit</button>
+      <button class="mvb del" onclick="delVid('${v.id}')">🗑️ Delete</button>
+    </div>
+  </div>`).join('');
+}
+
+// PAYMENTS PAGE
+function renderPayPage(){
+  const list=document.getElementById('pp-list'), em=document.getElementById('pp-empty');
+  if(!payReqs.length){list.innerHTML='';em.classList.remove('hidden');return}
+  em.classList.add('hidden');
+  list.innerHTML=payReqs.map(r=>{
+    const c=r.status==='approved'?'var(--green)':r.status==='rejected'?'var(--red)':'var(--gold)';
+    return `<div class="pay-card">
+      <div class="pc-top"><div class="pc-title">🎬 ${r.videoTitle}</div><div class="pc-amt">₹${r.videoPrice}</div></div>
+      <div class="pc-txn">TXN: ${r.txn}<br><span style="font-size:0.68rem">${new Date(r.submittedAt).toLocaleString('hi-IN')}</span></div>
+      ${r.status==='pending'?`<div class="pc-btns"><button class="pc-app" onclick="approvePay('${r.id}')">✅ Approve</button><button class="pc-rej" onclick="rejectPay('${r.id}')">❌ Reject</button></div>`:`<div style="font-size:0.82rem;font-weight:700;color:${c}">${r.status==='approved'?'✅ Approved':'❌ Rejected'}</div>`}
+    </div>`;
+  }).join('');
+}
+
+function approvePay(id){
+  const r=payReqs.find(x=>x.id===id); if(!r) return;
+  r.status='approved';
+  if(!unlocked.includes(r.videoId)) unlocked.push(r.videoId);
+  revenue+=r.videoPrice; save(); updateBadges();
+  toast('✅ Approved! Video unlock ho gaya.','ok');
+  renderDash(); renderPayPage();
+}
+function rejectPay(id){
+  const r=payReqs.find(x=>x.id===id); if(!r) return;
+  r.status='rejected'; save(); updateBadges();
+  toast('❌ Reject kar diya.','err');
+  renderDash(); renderPayPage();
+}
+
+// EDIT
+function openEdit(id){
+  const v=videos.find(x=>x.id===id); if(!v) return;
+  document.getElementById('e-id').value=id;
+  document.getElementById('e-title').value=v.title;
+  document.getElementById('e-desc').value=v.desc||'';
+  document.getElementById('e-price').value=v.price;
+  document.getElementById('e-dl').checked=v.downloadAllow||false;
+  document.getElementById('edit-bg').classList.remove('hidden');
+}
+function saveEdit(){
+  const id=document.getElementById('e-id').value;
+  const v=videos.find(x=>x.id===id); if(!v) return;
+  v.title=document.getElementById('e-title').value.trim()||v.title;
+  v.desc=document.getElementById('e-desc').value.trim();
+  const p=parseInt(document.getElementById('e-price').value);
+  v.price=isNaN(p)?v.price:p; v.free=v.price===0;
+  v.downloadAllow=document.getElementById('e-dl').checked;
+  save(); document.getElementById('edit-bg').classList.add('hidden'); renderManage();
+  toast('💾 Save ho gaya!','ok');
+}
+function delVid(id){
+  if(!confirm('Delete karein?')) return;
+  videos=videos.filter(v=>v.id!==id); save(); updateBadges(); renderManage(); renderDash();
+  toast('🗑️ Delete ho gaya','ok');
+}
+
+function updateBadges(){
+  const p=payReqs.filter(r=>r.status==='pending').length;
+  document.getElementById('pend-badge').textContent='⏳ '+p+' Pending';
+  const tib=document.getElementById('pay-tib');
+  tib.textContent=p; tib.classList.toggle('show',p>0);
+}
+function copyText(t){navigator.clipboard.writeText(t).then(()=>toast('📋 Copy ho gaya!','ok')).catch(()=>{toast('UPI: '+t,'ok')})}
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+(type||'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',3000);
+}
+
+updateBadges(); renderDash();
+</script>
+</body>
+</html>
